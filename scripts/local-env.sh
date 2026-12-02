@@ -21,7 +21,7 @@ env_value() {
 }
 
 # O WAHA publica o engine NOWEB em tags distintas por arquitetura. A tag padrão
-# do compose (`latest-2026.7.2`) só existe em linux/amd64: num host ARM64 — Mac
+# do compose (`latest-2026.10.1`) só existe em linux/amd64: num host ARM64 — Mac
 # Apple Silicon, VPS A1 — o `pull` morre com "no matching manifest for
 # linux/arm64/v8" e o `local:up` inteiro cai antes de subir o app. A regra é a
 # MESMA de `hostgator-setup-kit/_common.sh` (imagem_waha_padrao_para_host), e as
@@ -29,8 +29,8 @@ env_value() {
 # compara as duas para elas não divergirem.
 imagem_waha_para_esta_maquina() {
   case "$(uname -m 2>/dev/null || true)" in
-    aarch64|arm64) printf '%s' 'devlikeapro/waha:noweb-arm-2026.7.2' ;;
-    *)             printf '%s' 'devlikeapro/waha:latest-2026.7.2' ;;
+    aarch64|arm64) printf '%s' 'devlikeapro/waha:noweb-arm-2026.10.1' ;;
+    *)             printf '%s' 'devlikeapro/waha:latest-2026.10.1' ;;
   esac
 }
 
@@ -39,7 +39,7 @@ imagem_waha_para_esta_maquina() {
 # quem desenvolve (WAHA Plus, tag própria) e não é da conta deste script.
 waha_so_amd64_conhecido() {
   case "${1:-}" in
-    ""|devlikeapro/waha|devlikeapro/waha:latest|devlikeapro/waha:latest-2026.7.2) return 0 ;;
+    ""|devlikeapro/waha|devlikeapro/waha:latest|devlikeapro/waha:latest-2026.7.2|devlikeapro/waha:latest-2026.10.1) return 0 ;;
   esac
   return 1
 }

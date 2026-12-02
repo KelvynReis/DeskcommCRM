@@ -30,6 +30,17 @@ for arquivo in "$INSTALADOR" "$STACK" "$SUPA" "$ENVGEN"; do
   check "sintaxe Bash válida: ${arquivo#"$ROOT_DIR"/}" bash -n "$arquivo"
 done
 
+# ── A versão do Supabase CLI ───────────────────────────────────────────────
+#
+# `npx supabase` sem versão baixa o `latest`, e a 3.0.0 recusou o config.toml
+# deste repositório: o instalador local parava no `supabase start`. O pino tem
+# de ser o MESMO do e2e, que é quem prova esse stack no CI.
+VERSAO_CI="$(awk '/supabase\/setup-cli@/{a=1} a && /version:/{print $2; exit}' "$ROOT_DIR/.github/workflows/e2e.yml")"
+check "local-supabase.sh fixa o Supabase CLI na versão do e2e ($VERSAO_CI)" bash -c '
+  [[ "$2" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+  grep -qx "SUPABASE_CLI_VERSION=$2" "$1" &&
+  grep -q "npx --yes \"supabase@\$SUPABASE_CLI_VERSION\"" "$1"' _ "$SUPA" "$VERSAO_CI"
+
 # ── A senha do dono ────────────────────────────────────────────────────────
 #
 # O instalador publica as credenciais na tela no fim. Se a senha for literal
@@ -134,13 +145,14 @@ check "ambiente JÁ local não vira backup a cada run" bash -c '! test -e "$1/.e
 
 # ── O WAHA da arquitetura desta máquina ────────────────────────────────────
 #
-# O índice de `latest-2026.7.2` só tem linux/amd64. Num Mac Apple Silicon ou
-# VPS ARM64 o `pull` morre com "no matching manifest for linux/arm64/v8" e o
-# `local:up` inteiro cai antes de subir o app. O compose aceita a tag por
-# variável e `local-env.sh` grava a nativa da máquina; a escolha tem que ser a
-# MESMA do kit de produção, senão as duas rotas divergem na primeira metade.
-check "o compose aceita a tag do WAHA por variável, com o padrão amd64" bash -c '
-  grep -qF "image: \${WAHA_IMAGE:-devlikeapro/waha:latest-2026.7.2}" "$1"' _ "$COMPOSE"
+# O índice de `latest-2026.10.1` só tem linux/amd64. O compose local fixa
+# `platform: linux/amd64` (vigiado por `plataforma-do-canal-no-compose-local`)
+# e `local-env.sh` grava a tag nativa da máquina em `.env.local`; a escolha tem
+# que ser a MESMA do kit de produção, senão as duas rotas divergem na primeira
+# metade.
+check "o compose fixa a imagem 2026.10.1 do WAHA com platform linux/amd64" bash -c '
+  grep -qF "image: devlikeapro/waha:latest-2026.10.1" "$1" &&
+  grep -qF "platform: linux/amd64" "$1"' _ "$COMPOSE"
 check "o gerador grava a tag do WAHA por arquitetura no .env.local" bash -c '
   grep -q "^WAHA_IMAGE=" "$1"' _ "$ENVGEN"
 
@@ -162,10 +174,10 @@ awk '/^(env_value|imagem_waha_para_esta_maquina|waha_so_amd64_conhecido|ensure_w
 check "a sonda extraiu a escolha do WAHA do gerador" \
   bash -c 'grep -q noweb-arm "$1" && grep -q ensure_waha_image "$1"' _ "$FUNCOES_WAHA"
 
-for par in "arm64 devlikeapro/waha:noweb-arm-2026.7.2" \
-           "aarch64 devlikeapro/waha:noweb-arm-2026.7.2" \
-           "x86_64 devlikeapro/waha:latest-2026.7.2" \
-           "amd64 devlikeapro/waha:latest-2026.7.2"; do
+for par in "arm64 devlikeapro/waha:noweb-arm-2026.10.1" \
+           "aarch64 devlikeapro/waha:noweb-arm-2026.10.1" \
+           "x86_64 devlikeapro/waha:latest-2026.10.1" \
+           "amd64 devlikeapro/waha:latest-2026.10.1"; do
   arquitetura="${par%% *}"
   esperada="${par#* }"
   obtida="$(FAKE_ARCH="$arquitetura" PATH="$TMP_DIR/bin:$PATH" \
@@ -189,15 +201,15 @@ waha_de() {  # waha_de <arquivo> → valor de WAHA_IMAGE naquele .env.local
 }
 
 AMD64_EM_ARM="$(ajustar_env 'DESKCOMM_ENV_MODE=local
-WAHA_IMAGE=devlikeapro/waha:latest-2026.7.2')"
+WAHA_IMAGE=devlikeapro/waha:latest-2026.10.1')"
 check "WAHA amd64 conhecido num host arm64 vira a tag nativa" \
-  test "$(waha_de "$AMD64_EM_ARM")" = devlikeapro/waha:noweb-arm-2026.7.2
+  test "$(waha_de "$AMD64_EM_ARM")" = devlikeapro/waha:noweb-arm-2026.10.1
 check "a troca não duplica a variável" test "$(grep -c '^WAHA_IMAGE=' "$AMD64_EM_ARM")" = 1
 
 SEM_VARIAVEL="$(ajustar_env 'DESKCOMM_ENV_MODE=local
 APP_PORT=3000')"
 check ".env.local sem a variável recebe a tag da máquina" \
-  test "$(waha_de "$SEM_VARIAVEL")" = devlikeapro/waha:noweb-arm-2026.7.2
+  test "$(waha_de "$SEM_VARIAVEL")" = devlikeapro/waha:noweb-arm-2026.10.1
 check "o resto do .env.local fica intacto" \
   grep -q '^APP_PORT=3000$' "$SEM_VARIAVEL"
 
