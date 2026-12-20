@@ -37,8 +37,13 @@ const planos = [
   [
     "Essencial",
     "Para organizar o atendimento diário.",
-    process.env.KTECH_ESSENCIAL,
-    ["Conversas do WhatsApp", "Histórico por contato", "Funil de vendas e tarefas"],
+    "R$ 350/mês",
+    [
+      "API oficial do WhatsApp (Meta)",
+      "Conversas do WhatsApp",
+      "Histórico por contato",
+      "Funil de vendas e tarefas",
+    ],
   ],
   [
     "Inteligente",
@@ -188,8 +193,8 @@ export default function Vitrine({ precos = false }: { precos?: boolean }) {
           <small>PLANOS E PREÇOS</small>
           {precos ? <h1>Escolha seu plano</h1> : <h2>Qual plano combina com a sua equipe?</h2>}
           <p>
-            Compare as opções e fale com a KTech para confirmar o valor conforme o número de
-            atendentes, os canais e o volume de mensagens.
+            Todos os planos incluem integração com a API oficial do WhatsApp (Cloud API da Meta). A
+            ativação depende da configuração da conta empresarial e do número na Meta.
           </p>
           <div className={s.grid}>
             {planos.map(([nome, desc, valor, itens]) => (
@@ -208,11 +213,18 @@ export default function Vitrine({ precos = false }: { precos?: boolean }) {
                     "Quero uma proposta para o plano " + nome + " do CRM para WhatsApp.",
                   )}
                 >
-                  Cotar {nome} ↗
+                  {nome === "Essencial" ? "Contratar Essencial" : "Cotar " + nome} ↗
                 </a>
               </article>
             ))}
           </div>
+          <p>
+            A mensalidade cobre o CRM. Tarifas da Meta por mensagens são cobradas à parte e variam
+            conforme a categoria da mensagem entregue e o país do número de destino.{" "}
+            <a href="https://developers.facebook.com/docs/whatsapp/pricing/">
+              <u>Consultar tarifas da Meta ↗</u>
+            </a>
+          </p>
           {!precos && <Link href="/precos">Ver detalhes da contratação →</Link>}
         </section>
         <section className={s.faq}>
@@ -221,6 +233,10 @@ export default function Vitrine({ precos = false }: { precos?: boolean }) {
             [
               "Como faço para contratar?",
               "Selecione um plano para abrir o WhatsApp da KTech. Informe quantas pessoas atendem, quantos números usam e o que deseja automatizar. A equipe combina com você o escopo, os valores e a implantação antes da contratação.",
+            ],
+            [
+              "Quando posso retomar uma conversa no WhatsApp?",
+              "Cada mensagem do cliente abre ou renova uma janela de 24 horas para respostas livres. Depois desse prazo, o retorno exige um modelo de mensagem aprovado pela Meta. Para iniciar contatos, obtenha a autorização do cliente e respeite os pedidos de cancelamento.",
             ],
             [
               "Como saber o custo total?",
