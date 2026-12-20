@@ -219,11 +219,8 @@ export default function Vitrine({ precos = false }: { precos?: boolean }) {
             ))}
           </div>
           <p>
-            A mensalidade cobre o CRM. Tarifas da Meta por mensagens são cobradas à parte e variam
-            conforme a categoria da mensagem entregue e o país do número de destino.{" "}
-            <a href="https://developers.facebook.com/docs/whatsapp/pricing/">
-              <u>Consultar tarifas da Meta ↗</u>
-            </a>
+            Uma mensalidade inclui o CRM e uma franquia de mensagens do WhatsApp oficial. A proposta
+            informa a quantidade incluída e as opções para ampliar a franquia antes da contratação.
           </p>
           {!precos && <Link href="/precos">Ver detalhes da contratação →</Link>}
         </section>
@@ -239,8 +236,8 @@ export default function Vitrine({ precos = false }: { precos?: boolean }) {
               "Cada mensagem do cliente abre ou renova uma janela de 24 horas para respostas livres. Depois desse prazo, o retorno exige um modelo de mensagem aprovado pela Meta. Para iniciar contatos, obtenha a autorização do cliente e respeite os pedidos de cancelamento.",
             ],
             [
-              "Como saber o custo total?",
-              "Peça uma proposta com a mensalidade, os limites de uso e eventuais custos de implantação, mensagens e consumo de IA. Solicitar uma cotação não gera cobrança.",
+              "Vou receber duas cobranças?",
+              "Você paga à KTech uma mensalidade pelo CRM e pelas mensagens incluídas no plano. Consulte a franquia e as condições de renovação na proposta.",
             ],
             [
               "A equipe pode assumir a conversa?",
