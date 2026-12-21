@@ -1,3 +1,5 @@
+import Vitrine from "./Vitrine";
+import { vitrineAtiva } from "./vitrine-ativa";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -24,12 +26,22 @@ import { createClient } from "@/lib/supabase/server";
  */
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata() {
+  if (!(await vitrineAtiva())) return {};
+  return {
+    title: { absolute: "KTech | CRM para WhatsApp com inteligência artificial" },
+    description:
+      "Automatize o atendimento e os retornos pelo WhatsApp. Conheça os planos da KTech e agende uma demonstração.",
+  };
+}
+
 export default async function HomePage() {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (user) redirect("/app");
+  if (await vitrineAtiva()) return <Vitrine />;
 
   const marca = await marcaDaSaida(null);
   const idioma = await idiomaDoVisitante(null);

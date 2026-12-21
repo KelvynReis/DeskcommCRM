@@ -116,6 +116,7 @@ export default async function CobrancaPage({ searchParams }: { searchParams: Pro
                     <div className="flex flex-wrap items-center gap-2">
                       {a.link_de_pagamento && <CopiarLinkDePagamento link={a.link_de_pagamento} />}
                       <Link href={`/admin/tenants/${c.id}`} className="underline">{t("Abrir")}</Link>
+                      <Link prefetch={false} href={`/admin/cobranca/consumo?empresa=${c.id}`} className="underline">{t("Consumo do WhatsApp")}</Link>
                     </div>
                   </td>
                 </tr>
